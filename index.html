@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中集车辆KA客户 · 销服一体方案（混合付款）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f4f7fc;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .calculator {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            padding: 28px 24px;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.3;
+        }
+        .title-line1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0b2b4a;
+        }
+        .title-line2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0b2b4a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .badge {
+            background: #d4e2f5;
+            color: #0b2b4a;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+        .download-btns {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #d0daea;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #1e3b5a;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+        .btn:hover {
+            background: #e9f0f9;
+            border-color: #8aa9c9;
+        }
+        .section-title {
+            font-weight: 700;
+            color: #1e3b5a;
+            margin: 24px 0 10px 0;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #e6ecf3;
+            padding-bottom: 6px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 14px 18px;
+            margin-bottom: 8px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: #1e3b5a;
+        }
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f0f4f9;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            overflow: hidden;
+        }
+        .input-wrapper:focus-within {
+            background: white;
+            border-color: #1e6f9f;
+            box-shadow: 0 0 0 3px rgba(30,111,159,0.15);
+        }
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 11px 8px 11px 12px;
+            font-size: 0.9rem;
+            outline: none;
+            font-weight: 500;
+            color: #0a1e2f;
+        }
+        .input-wrapper .unit {
+            background: #e6ecf3;
+            padding: 11px 12px;
+            font-size: 0.85rem;
+            color: #2c4c6e;
+            font-weight: 500;
+            white-space: nowrap;
+            border-left: 1px solid #d0daea;
+            user-select: none;
+        }
+        .readonly-field input {
+            background: #eef2f7;
+            color: #0b2b4a;
+            font-weight: 600;
+        }
+        .tax-highlight {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: #34597e;
+            flex-wrap: wrap;
+        }
+        .tax-highlight span {
+            background: #f0f6ff;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .discount-table-wrapper {
+            overflow-x: auto;
+            margin: 16px 0 8px;
+            border-radius: 16px;
+            border: 1px solid #e0e8f0;
+            background: #fafbfd;
+        }
+        .discount-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+        .discount-table th {
+            background: #eef3fa;
+            color: #1e3b5a;
+            font-weight: 600;
+            padding: 12px 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .discount-table td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid #e6ecf3;
+        }
+        .discount-table input {
+            width: 90px;
+            padding: 8px 4px;
+            border: 1px solid #d0daea;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            background: white;
+        }
+        .discount-table input:focus {
+            border-color: #1e6f9f;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(30,111,159,0.15);
+        }
+        .readonly-value { font-weight: 600; color: #0b2b4a; }
+        .final-price { font-weight: 700; color: #003057; background: #e8f0fe; border-radius: 6px; padding: 2px 8px; }
+        .contract-total-box {
+            background: linear-gradient(135deg, #0b2b4a 0%, #143b5a 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin: 20px 0 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .contract-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .contract-label { font-weight: 600; font-size: 1rem; opacity: 0.9; }
+        .contract-number { font-size: 1.8rem; font-weight: 700; color: #ffd966; }
+        .contract-total { font-size: 2.2rem; }
+        .annual-table-wrapper {
+            margin-top: 20px;
+        }
+        .annual-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .annual-table th {
+            background: #eef3fa;
+            color: #1e3b5a;
+            font-weight: 600;
+            padding: 10px 8px;
+            text-align: center;
+        }
+        .annual-table td {
+            padding: 8px;
+            text-align: center;
+            border-bottom: 1px solid #e6ecf3;
+        }
+        .annual-table .highlight-row {
+            background: #f0f6ff;
+            font-weight: 700;
+        }
+        .note {
+            background: #f8faff; padding: 10px 14px; border-radius: 12px;
+            color: #34597e; font-size: 0.8rem; margin-top: 16px; line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="calculator">
+    <div class="header">
+        <div class="title-block">
+            <div class="title-line1">中集车辆KA客户</div>
+            <div class="title-line2">
+                🚛 销服一体方案
+                <span class="badge">车辆/上牌一次付 · 服务按年付</span>
+            </div>
+        </div>
+        <div class="download-btns">
+            <button class="btn" onclick="exportToExcel()"><span>📥</span> 导出Excel</button>
+            <button class="btn" onclick="window.print()"><span>🖨️</span> 保存PDF</button>
+        </div>
+    </div>
+
+    <!-- 合作年限 -->
+    <div class="section-title">🤝 合作年限</div>
+    <div class="form-grid">
+        <div class="input-group">
+            <label>合作年限</label>
+            <div class="input-wrapper">
+                <input type="number" id="cooperationYears" value="5" step="0.5" min="0.5">
+                <span class="unit">年</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 车辆资产包 (一次性) ========== -->
+    <div class="section-title">🚚 车辆资产包（一次性付款）</div>
+    <div class="form-grid">
+        <div class="input-group">
+            <label>车辆数量</label>
+            <div class="input-wrapper"><input type="number" id="vehicleCount" value="100" step="1" min="0"><span class="unit">台</span></div>
+        </div>
+        <div class="input-group">
+            <label>单车未税价</label>
+            <div class="input-wrapper"><input type="number" id="unitPrice" value="100000" step="1000" min="0"><span class="unit">元</span></div>
+        </div>
+        <div class="input-group">
+            <label>单车含税价</label>
+            <div class="input-wrapper"><input type="number" id="unitPriceTaxed" value="113000" step="1000" min="0"><span class="unit">元</span></div>
+        </div>
+        <div class="input-group">
+            <label>车辆税率</label>
+            <div class="input-wrapper"><input type="number" id="vehicleTaxRate" value="13" step="0.01" min="0"><span class="unit">%</span></div>
+        </div>
+        <div class="input-group">
+            <label>车辆资产包含税总价</label>
+            <div class="input-wrapper readonly-field"><input type="text" id="vehicleTotalTaxed" readonly><span class="unit">元</span></div>
+        </div>
+    </div>
+    <div class="tax-highlight">
+        <span>未税合计：<b id="vehicleUntaxedTotal">0</b> 元</span>
+        <span>税金：<b id="vehicleTaxAmount">0</b> 元</span>
+    </div>
+
+    <!-- ========== 托管服务包（含税） ========== -->
+    <div class="section-title">🔧 托管服务包（含税）</div>
+    <div class="form-grid">
+        <div class="input-group">
+            <label>巡检费（按年）</label>
+            <div class="input-wrapper"><input type="number" id="inspectionFee" value="200" step="10" min="0"><span class="unit">元/车/次</span></div>
+        </div>
+        <div class="input-group">
+            <label>年巡检次数</label>
+            <div class="input-wrapper"><input type="number" id="inspectionTimes" value="4" step="1" min="0"><span class="unit">次</span></div>
+        </div>
+        <div class="input-group">
+            <label>年保养费（按年）</label>
+            <div class="input-wrapper"><input type="number" id="maintenanceFee" value="5000" step="100" min="0"><span class="unit">元/车/年</span></div>
+        </div>
+        <div class="input-group">
+            <label>年维修费（按年）</label>
+            <div class="input-wrapper"><input type="number" id="repairFee" value="3000" step="100" min="0"><span class="unit">元/车/年</span></div>
+        </div>
+        <div class="input-group">
+            <label>上牌费（一次性）</label>
+            <div class="input-wrapper"><input type="number" id="registrationFee" value="1000" step="100" min="0"><span class="unit">元/车</span></div>
+        </div>
+        <div class="input-group">
+            <label>年审费（按年）</label>
+            <div class="input-wrapper"><input type="number" id="annualInspectionFee" value="800" step="100" min="0"><span class="unit">元/车/年</span></div>
+        </div>
+        <div class="input-group">
+            <label>托管服务税率</label>
+            <div class="input-wrapper"><input type="number" id="serviceTaxRate" value="6" step="0.01" min="0"><span class="unit">%</span></div>
+        </div>
+        <div class="input-group">
+            <label>托管服务含税总价</label>
+            <div class="input-wrapper readonly-field"><input type="text" id="serviceTotalTaxed" readonly><span class="unit">元</span></div>
+        </div>
+    </div>
+    <div class="tax-highlight">
+        <span>未税合计：<b id="serviceUntaxedTotal">0</b> 元</span>
+        <span>税金：<b id="serviceTaxAmount">0</b> 元</span>
+    </div>
+
+    <!-- 折扣与优惠表 -->
+    <div class="section-title">🏷️ 折扣与价格优惠</div>
+    <div class="discount-table-wrapper">
+        <table class="discount-table">
+            <thead><tr>
+                <th>费用项目</th><th>含税原始费用</th><th>折扣比例 (1=无折扣)</th><th>价格优惠 (元)</th><th>含税折后费用</th>
+            </tr></thead>
+            <tbody>
+                <tr>
+                    <td>车辆资产包</td><td class="readonly-value" id="rawVehicleTotal">0</td>
+                    <td><input type="number" id="discVehicleRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discVehicleDiscount" value="0" step="1000" min="0"></td>
+                    <td class="final-price" id="finalVehicleTotal">0</td>
+                </tr>
+                <tr>
+                    <td>巡检总费用</td><td class="readonly-value" id="rawInspectionTotal">0</td>
+                    <td><input type="number" id="discInspectionRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discInspectionDiscount" value="0" step="100" min="0"></td>
+                    <td class="final-price" id="finalInspectionTotal">0</td>
+                </tr>
+                <tr>
+                    <td>保养总费用</td><td class="readonly-value" id="rawMaintenanceTotal">0</td>
+                    <td><input type="number" id="discMaintenanceRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discMaintenanceDiscount" value="0" step="100" min="0"></td>
+                    <td class="final-price" id="finalMaintenanceTotal">0</td>
+                </tr>
+                <tr>
+                    <td>维修总费用</td><td class="readonly-value" id="rawRepairTotal">0</td>
+                    <td><input type="number" id="discRepairRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discRepairDiscount" value="0" step="100" min="0"></td>
+                    <td class="final-price" id="finalRepairTotal">0</td>
+                </tr>
+                <tr>
+                    <td>上牌总费用</td><td class="readonly-value" id="rawRegistrationTotal">0</td>
+                    <td><input type="number" id="discRegistrationRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discRegistrationDiscount" value="0" step="100" min="0"></td>
+                    <td class="final-price" id="finalRegistrationTotal">0</td>
+                </tr>
+                <tr>
+                    <td>年审总费用</td><td class="readonly-value" id="rawAnnualInspectionTotal">0</td>
+                    <td><input type="number" id="discAnnualInspectionRate" value="1" step="0.01" min="0"></td>
+                    <td><input type="number" id="discAnnualInspectionDiscount" value="0" step="100" min="0"></td>
+                    <td class="final-price" id="finalAnnualInspectionTotal">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 合同总价（区分一次性与按年） -->
+    <div class="contract-total-box">
+        <div class="contract-row">
+            <span class="contract-label">💳 一次性支付（车辆 + 上牌）</span>
+            <span class="contract-number" id="oneTimePayment">¥ 0</span>
+        </div>
+        <div class="contract-row">
+            <span class="contract-label">🔄 按年支付总额（巡检/保养/维修/年审 × 年限）</span>
+            <span class="contract-number" id="annualPaymentTotal">¥ 0</span>
+        </div>
+        <div class="contract-row" style="border-top: 1px solid rgba(255,255,255,0.2); padding-top: 12px;">
+            <span class="contract-label">📄 合同总价（含税折后）</span>
+            <span class="contract-number contract-total" id="contractTotalDisplay">¥ 0</span>
+        </div>
+    </div>
+
+    <!-- 年度应收明细表 -->
+    <div class="section-title">📅 年度应收明细</div>
+    <div class="annual-table-wrapper">
+        <table class="annual-table" id="annualReceivableTable">
+            <thead>
+                <tr>
+                    <th>年度</th>
+                    <th>本年应收金额</th>
+                    <th>累计应收金额</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="note">
+        💡 车辆与上牌费为一次性支付（第1年收取），其余服务（巡检、保养、维修、年审）按年均摊，第1年至合作期最后一年每年收取。
+    </div>
+</div>
+
+<script>
+    (function() {
+        // 输入元素
+        const vehicleCount = document.getElementById('vehicleCount');
+        const unitPrice = document.getElementById('unitPrice');
+        const unitPriceTaxed = document.getElementById('unitPriceTaxed');
+        const vehicleTaxRate = document.getElementById('vehicleTaxRate');
+        const inspectionFee = document.getElementById('inspectionFee');
+        const inspectionTimes = document.getElementById('inspectionTimes');
+        const maintenanceFee = document.getElementById('maintenanceFee');
+        const repairFee = document.getElementById('repairFee');
+        const registrationFee = document.getElementById('registrationFee');
+        const annualInspectionFee = document.getElementById('annualInspectionFee');
+        const serviceTaxRate = document.getElementById('serviceTaxRate');
+        const cooperationYears = document.getElementById('cooperationYears');
+
+        const discVehicleRate = document.getElementById('discVehicleRate');
+        const discInspectionRate = document.getElementById('discInspectionRate');
+        const discMaintenanceRate = document.getElementById('discMaintenanceRate');
+        const discRepairRate = document.getElementById('discRepairRate');
+        const discRegistrationRate = document.getElementById('discRegistrationRate');
+        const discAnnualInspectionRate = document.getElementById('discAnnualInspectionRate');
+        const discVehicleDiscount = document.getElementById('discVehicleDiscount');
+        const discInspectionDiscount = document.getElementById('discInspectionDiscount');
+        const discMaintenanceDiscount = document.getElementById('discMaintenanceDiscount');
+        const discRepairDiscount = document.getElementById('discRepairDiscount');
+        const discRegistrationDiscount = document.getElementById('discRegistrationDiscount');
+        const discAnnualInspectionDiscount = document.getElementById('discAnnualInspectionDiscount');
+
+        // 显示元素
+        const vehicleTotalTaxed = document.getElementById('vehicleTotalTaxed');
+        const vehicleUntaxedTotal = document.getElementById('vehicleUntaxedTotal');
+        const vehicleTaxAmount = document.getElementById('vehicleTaxAmount');
+        const serviceTotalTaxed = document.getElementById('serviceTotalTaxed');
+        const serviceUntaxedTotal = document.getElementById('serviceUntaxedTotal');
+        const serviceTaxAmount = document.getElementById('serviceTaxAmount');
+        const rawVehicleTotal = document.getElementById('rawVehicleTotal');
+        const rawInspectionTotal = document.getElementById('rawInspectionTotal');
+        const rawMaintenanceTotal = document.getElementById('rawMaintenanceTotal');
+        const rawRepairTotal = document.getElementById('rawRepairTotal');
+        const rawRegistrationTotal = document.getElementById('rawRegistrationTotal');
+        const rawAnnualInspectionTotal = document.getElementById('rawAnnualInspectionTotal');
+        const finalVehicleTotal = document.getElementById('finalVehicleTotal');
+        const finalInspectionTotal = document.getElementById('finalInspectionTotal');
+        const finalMaintenanceTotal = document.getElementById('finalMaintenanceTotal');
+        const finalRepairTotal = document.getElementById('finalRepairTotal');
+        const finalRegistrationTotal = document.getElementById('finalRegistrationTotal');
+        const finalAnnualInspectionTotal = document.getElementById('finalAnnualInspectionTotal');
+        const oneTimePayment = document.getElementById('oneTimePayment');
+        const annualPaymentTotal = document.getElementById('annualPaymentTotal');
+        const contractTotalDisplay = document.getElementById('contractTotalDisplay');
+        const annualTableBody = document.querySelector('#annualReceivableTable tbody');
+
+        let updatingPrice = false;
+
+        function getNumber(el, fallback = 0) {
+            const val = parseFloat(el.value);
+            return isNaN(val) || val < 0 ? fallback : val;
+        }
+        function formatMoney(value) {
+            return value.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function syncUnitPrice(source) {
+            if (updatingPrice) return;
+            updatingPrice = true;
+            const taxRate = getNumber(vehicleTaxRate, 13) / 100;
+            if (source === unitPrice) {
+                unitPriceTaxed.value = (getNumber(unitPrice, 0) * (1 + taxRate)).toFixed(2);
+            } else if (source === unitPriceTaxed) {
+                unitPrice.value = (getNumber(unitPriceTaxed, 0) / (1 + taxRate)).toFixed(2);
+            } else if (source === vehicleTaxRate) {
+                unitPriceTaxed.value = (getNumber(unitPrice, 0) * (1 + taxRate)).toFixed(2);
+            }
+            updatingPrice = false;
+            calculateAll();
+        }
+
+        unitPrice.addEventListener('input', () => syncUnitPrice(unitPrice));
+        unitPriceTaxed.addEventListener('input', () => syncUnitPrice(unitPriceTaxed));
+        vehicleTaxRate.addEventListener('input', () => syncUnitPrice(vehicleTaxRate));
+
+        function calculateAll() {
+            const vCount = getNumber(vehicleCount, 0);
+            const uPrice = getNumber(unitPrice, 0);
+            const vTaxRate = getNumber(vehicleTaxRate, 13);
+            const finalTaxedUnit = getNumber(unitPriceTaxed, 0);
+            const vehicleUntaxed = vCount * uPrice;
+            const vehicleTaxed = vCount * finalTaxedUnit;
+            vehicleTotalTaxed.value = formatMoney(vehicleTaxed);
+            vehicleUntaxedTotal.textContent = formatMoney(vehicleUntaxed);
+            vehicleTaxAmount.textContent = formatMoney(vehicleTaxed - vehicleUntaxed);
+
+            const coopYears = getNumber(cooperationYears, 1);
+            const sTaxRate = getNumber(serviceTaxRate, 6) / 100;
+
+            const inspTaxedUnit = getNumber(inspectionFee, 0);
+            const maintTaxedUnit = getNumber(maintenanceFee, 0);
+            const repTaxedUnit = getNumber(repairFee, 0);
+            const regTaxedUnit = getNumber(registrationFee, 0);
+            const annInspTaxedUnit = getNumber(annualInspectionFee, 0);
+
+            const inspUntaxedUnit = inspTaxedUnit / (1 + sTaxRate);
+            const maintUntaxedUnit = maintTaxedUnit / (1 + sTaxRate);
+            const repUntaxedUnit = repTaxedUnit / (1 + sTaxRate);
+            const regUntaxedUnit = regTaxedUnit / (1 + sTaxRate);
+            const annInspUntaxedUnit = annInspTaxedUnit / (1 + sTaxRate);
+
+            const inspUntaxed = inspUntaxedUnit * getNumber(inspectionTimes, 0) * vCount * coopYears;
+            const maintUntaxed = maintUntaxedUnit * vCount * coopYears;
+            const repUntaxed = repUntaxedUnit * vCount * coopYears;
+            const regUntaxed = regUntaxedUnit * vCount;
+            const annInspUntaxed = annInspUntaxedUnit * vCount * coopYears;
+            const serviceUntaxed = inspUntaxed + maintUntaxed + repUntaxed + regUntaxed + annInspUntaxed;
+            const serviceTaxed = serviceUntaxed * (1 + sTaxRate);
+
+            serviceTotalTaxed.value = formatMoney(serviceTaxed);
+            serviceUntaxedTotal.textContent = formatMoney(serviceUntaxed);
+            serviceTaxAmount.textContent = formatMoney(serviceTaxed - serviceUntaxed);
+
+            const inspTaxedTotal = inspTaxedUnit * getNumber(inspectionTimes, 0) * vCount * coopYears;
+            const maintTaxedTotal = maintTaxedUnit * vCount * coopYears;
+            const repTaxedTotal = repTaxedUnit * vCount * coopYears;
+            const regTaxedTotal = regTaxedUnit * vCount;
+            const annInspTaxedTotal = annInspTaxedUnit * vCount * coopYears;
+
+            rawVehicleTotal.textContent = formatMoney(vehicleTaxed);
+            rawInspectionTotal.textContent = formatMoney(inspTaxedTotal);
+            rawMaintenanceTotal.textContent = formatMoney(maintTaxedTotal);
+            rawRepairTotal.textContent = formatMoney(repTaxedTotal);
+            rawRegistrationTotal.textContent = formatMoney(regTaxedTotal);
+            rawAnnualInspectionTotal.textContent = formatMoney(annInspTaxedTotal);
+
+            const finalV = Math.max(0, vehicleTaxed * getNumber(discVehicleRate, 1) - getNumber(discVehicleDiscount, 0));
+            const finalI = Math.max(0, inspTaxedTotal * getNumber(discInspectionRate, 1) - getNumber(discInspectionDiscount, 0));
+            const finalM = Math.max(0, maintTaxedTotal * getNumber(discMaintenanceRate, 1) - getNumber(discMaintenanceDiscount, 0));
+            const finalR = Math.max(0, repTaxedTotal * getNumber(discRepairRate, 1) - getNumber(discRepairDiscount, 0));
+            const finalReg = Math.max(0, regTaxedTotal * getNumber(discRegistrationRate, 1) - getNumber(discRegistrationDiscount, 0));
+            const finalAI = Math.max(0, annInspTaxedTotal * getNumber(discAnnualInspectionRate, 1) - getNumber(discAnnualInspectionDiscount, 0));
+
+            finalVehicleTotal.textContent = formatMoney(finalV);
+            finalInspectionTotal.textContent = formatMoney(finalI);
+            finalMaintenanceTotal.textContent = formatMoney(finalM);
+            finalRepairTotal.textContent = formatMoney(finalR);
+            finalRegistrationTotal.textContent = formatMoney(finalReg);
+            finalAnnualInspectionTotal.textContent = formatMoney(finalAI);
+
+            const oneTime = finalV + finalReg;
+            const annualTotal = finalI + finalM + finalR + finalAI;
+            const contractTotal = oneTime + annualTotal;
+
+            oneTimePayment.textContent = '¥ ' + formatMoney(oneTime);
+            annualPaymentTotal.textContent = '¥ ' + formatMoney(annualTotal);
+            contractTotalDisplay.textContent = '¥ ' + formatMoney(contractTotal);
+
+            // 年度应收明细表生成
+            const years = Math.max(1, Math.floor(coopYears)); // 取整数年
+            const yearlyService = annualTotal / (coopYears || 1); // 每年服务费
+            annualTableBody.innerHTML = '';
+            let cumulative = 0;
+
+            for (let y = 1; y <= years; y++) {
+                const yearReceivable = (y === 1) ? (oneTime + yearlyService) : yearlyService;
+                cumulative += yearReceivable;
+                const row = document.createElement('tr');
+                if (y === years) row.className = 'highlight-row'; // 最后一年加粗
+                row.innerHTML = `
+                    <td>第 ${y} 年</td>
+                    <td>¥ ${formatMoney(yearReceivable)}</td>
+                    <td>¥ ${formatMoney(cumulative)}</td>
+                `;
+                annualTableBody.appendChild(row);
+            }
+        }
+
+        const allInputs = [
+            vehicleCount, unitPrice, unitPriceTaxed, vehicleTaxRate,
+            inspectionFee, inspectionTimes, maintenanceFee, repairFee,
+            registrationFee, annualInspectionFee, serviceTaxRate,
+            cooperationYears,
+            discVehicleRate, discInspectionRate, discMaintenanceRate,
+            discRepairRate, discRegistrationRate, discAnnualInspectionRate,
+            discVehicleDiscount, discInspectionDiscount, discMaintenanceDiscount,
+            discRepairDiscount, discRegistrationDiscount, discAnnualInspectionDiscount
+        ];
+        allInputs.forEach(el => el.addEventListener('input', calculateAll));
+
+        calculateAll();
+    })();
+
+    function exportToExcel() {
+        const rows = [];
+        rows.push(['中集车辆KA客户销服一体方案（混合付款）']);
+        rows.push(['']);
+        rows.push(['项目', '金额（元）']);
+        const getText = (id) => document.getElementById(id).textContent.replace(/[¥,]/g, '');
+        rows.push(['一次性支付（车辆+上牌）', getText('oneTimePayment')]);
+        rows.push(['按年支付总额', getText('annualPaymentTotal')]);
+        rows.push(['合同总价', getText('contractTotalDisplay')]);
+        rows.push(['']);
+        rows.push(['年度应收明细']);
+        rows.push(['年度', '本年应收', '累计应收']);
+        const tableRows = document.querySelectorAll('#annualReceivableTable tbody tr');
+        tableRows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            rows.push([cells[0].textContent, cells[1].textContent.replace(/[¥,]/g, ''), cells[2].textContent.replace(/[¥,]/g, '')]);
+        });
+
+        const csvContent = rows.map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = '销服一体方案.csv';
+        link.click();
+    }
+</script>
+</body>
+</html>
